@@ -117,7 +117,7 @@ const SITES=[
  ['nudevista','https://www.nudevista.com/?q={q}'],['porndex','https://porndex.com/?q={q}'],
  ['sunporno','https://sunporno.com/search/{q}/'],['nuvid','https://nuvid.com/search/{q}/'],
  ['rexxx','https://rexxx.com/?q={q}'],['txxx','https://txxx.com/search/?q={q}'],
- ['spankbang','https://spankbang.com/s/{q}/','q'],['porndoe','https://porndoe.com/search?q={q}','q']
+ ['spankbang','https://spankbang.com/s/{q}/'],['porndoe','https://porndoe.com/search?q={q}']
 ];
 const TAGS=['milf','teen','anal','creampie','squirt','pov','amateur','big tits','pawg','solo','orgy','outdoor','gym','stepmom','latina','bbw'];
 function fail(m){out.innerHTML='<p class=hint>'+m+'</p>'}
@@ -159,7 +159,7 @@ async function eporner(q){
     tags:(v.tags||[]).map(t=>t.name).slice(0,2)})).filter(v=>v.durationSec>=MIN);
 }
 async function scrape(s,q){
-  const id=s[0], tpl=s[1], route=s[2]?'/q?u=':'/p?u=';
+  const id=s[0], tpl=s[1];
   const url=tpl.replace('{q}',encodeURIComponent(q));
   const r=await fetch(url,{signal:AbortSignal.timeout(T),headers:{Accept:'text/html'}});
   if(!r.ok) throw new Error(id+' '+r.status);
