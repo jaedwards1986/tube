@@ -1,2 +1,2 @@
-{"appId":"com.you.tube","appName":"tube","webDir":"www","server":{"androidScheme":"https"},
+{"appId":"com.you.pleasureden","appName":"PleasureDen","webDir":"www","server":{"androidScheme":"https"},
  "plugins":{"CapacitorHttp":{"enabled":true}}}

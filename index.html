@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name=theme-color content="#050507"><link rel=manifest href=m.webmanifest><title>tube</title>
+<meta name=theme-color content="#050507"><link rel=manifest href=m.webmanifest><title>PleasureDen</title>
 <style>
 :root{--bg:#050507;--sf:#101014;--ink:#fbf8f5;--dim:#7c7c86;--ln:#191920;--hot:#ff3b2f;
  --serif:ui-serif,Georgia,"Noto Serif",serif;--sans:system-ui,-apple-system,sans-serif}
@@ -103,17 +103,54 @@ nav button.on{color:var(--ink)}
 .starhead{grid-column:1/-1;position:relative;aspect-ratio:5/4;border-radius:15px;overflow:hidden}
 .starhead img{width:100%;height:100%;object-fit:cover}
 .starhead h2{position:absolute;left:14px;bottom:11px;margin:0;font:400 27px/1.1 var(--serif);z-index:2;text-shadow:0 3px 20px #000}
+</style>
+<style>
+:root{--bg:#08060a;--sf:#120f14;--ink:#f8f2ec;--dim:#8b8189;--ln:#241e28;--hot:#ff2e52;
+ --serif:"Didot","Bodoni MT","Playfair Display",ui-serif,Georgia,serif}
+body{background:var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.05;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+header{background:linear-gradient(#08060afc,#08060af0);border-bottom:1px solid var(--ln)}
+.search{background:#0e0b11;border-color:#2a2230;border-radius:4px}
+.icon{border-radius:4px;border-color:#2a2230}
+.strip b{border-radius:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+ padding:8px 11px;color:#8b8189;border-color:#241e28}
+.strip b.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.card{border-radius:5px;background:#0e0b11}
+.card .art{border-radius:5px}
+.art img.on{animation:kb 17s cubic-bezier(.15,.6,.3,1) both}
+@keyframes kb{from{transform:scale(1.13)}to{transform:scale(1)}}
+.scrim{height:74%;background:linear-gradient(transparent,#0a070ccc 46%,#08060af7)}
+.t{font:400 12px/1.34 var(--sans);letter-spacing:.02em}
+.card.big .t{font:400 23px/1.1 var(--serif);letter-spacing:0}
+.meta{letter-spacing:.2em;font-size:9px;color:#c2b6bd}
+.save{border-radius:50%;border:1px solid #ffffff2e}
+.save[aria-pressed=true]{background:var(--hot);border-color:var(--hot)}
+.sect h2{font:400 19px/1 var(--serif)}
+.sect span{color:var(--hot);letter-spacing:.22em}
+nav{background:#060508f2}
+nav button{letter-spacing:.16em;font-size:8.5px;color:#6d636c}
+nav button.on{color:var(--ink)}
+nav button.on em{color:var(--hot)}
+#toast{background:var(--hot);color:#fff;border-radius:2px;letter-spacing:.14em;
+ text-transform:uppercase;font-size:10px}
+.empty h2{font:400 33px/1.06 var(--serif);letter-spacing:-.01em}
+.empty .tg b{border-radius:2px;letter-spacing:.1em;text-transform:uppercase;font-size:10.5px}
+.vert{border-radius:4px}
+.rel b{border-radius:2px;letter-spacing:.1em;text-transform:uppercase;font-size:10.5px}
+.mark{font:400 15px/1 var(--serif);letter-spacing:.26em;text-transform:uppercase;flex:1}
+.mark b{color:var(--hot);font-weight:400}
 </style></head><body>
 <header>
- <div class=top><div class=mark>tu<b>b</b>e</div><button class=icon id=wide>▤</button><button class=icon id=flt>☰</button></div>
+ <div class=top><div class=mark>Pleasure<b>Den</b></div><button class=icon id=wide>▤</button><button class=icon id=flt>☰</button></div>
  <div class=search><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
- <input id=q placeholder="Search everything" autocomplete=off spellcheck=false></div>
+ <input id=q placeholder="What do you want tonight" autocomplete=off spellcheck=false></div>
 </header>
 <div id=sug></div>
 <div class=strip id=strip></div>
 <main id=out></main>
-<nav><button data-v=feed class=on><em>◉</em>Feed</button><button data-v=search><em>⌕</em>Search</button>
-<button data-v=stars><em>★</em>Stars</button><button data-v=saved><em>♥</em>Saved</button></nav>
+<nav><button data-v=feed class=on><em>◉</em>Tonight</button><button data-v=search><em>⌕</em>Search</button>
+<button data-v=stars><em>★</em>Girls</button><button data-v=saved><em>♥</em>Yours</button></nav>
 <div id=toast></div>
 <div id=pl><div class=bar><button id=cl>Close</button><button id=ex>Open</button></div><iframe id=fr allowfullscreen></iframe></div>
 <script>
@@ -139,9 +176,9 @@ const SITES=[
 ];
 const TAGS=['milf','teen','anal','creampie','squirt','pov','amateur','big tits','pawg','solo','orgy','outdoor','gym','stepmom','latina','bbw'];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const HEADS=['What are you in the mood for?','Say a word.','Go on, then.','Nothing to be shy about.','Pick a lane.','Any day now.'];
-const SUBS=['Twenty-eight sites. One box.','Your history stays on this phone.','Nobody is watching.','Filters exist. So does restraint.'];
-const KEPT=['Noted.','For the archive.','Filed.','Mine.','Kept.'];
+const HEADS=['What do you want tonight?','Say a word.','Go on.','Nobody is watching.','Pick your poison.','Do not be shy.'];
+const SUBS=['Twenty-eight sites. One box.','Yours. Nobody else\u2019s.','No account. Nothing in the cloud.','Deeper than Google goes.'];
+const KEPT=['Mine.','Yours.','Kept.','For later.','Noted.'];
 let tt;
 function toast(m){const d=document.getElementById('toast');d.textContent=m;d.classList.add('on');
  clearTimeout(tt);tt=setTimeout(()=>d.classList.remove('on'),1300)}
