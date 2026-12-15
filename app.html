@@ -82,6 +82,12 @@ nav button.on{color:var(--ink)} nav button.on em{color:var(--hot)}
  border:1px solid var(--ln);display:grid;place-items:center;font:400 18px/1 var(--serif);color:#6d6d78}
 .vert b{display:block;font:400 17px/1.2 var(--serif)}
 .vert em{font-style:normal;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.rail{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
+.rail::-webkit-scrollbar{display:none}
+.rail .card{flex:0 0 45%}
+.rowhead{grid-column:1/-1;display:flex;align-items:baseline;gap:9px;padding:16px 4px 0}
+.rowhead h2{margin:0;font:400 20px/1 var(--serif);flex:1}
+.rowhead span{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--hot)}
 </style></head><body>
 <header>
  <div class=top><div class=mark>Pleasure<b>Den</b></div><button class=icon id=dn>▤</button></div>
@@ -134,10 +140,10 @@ document.getElementById('ex').onclick=()=>window.open(fr.src,'_blank');
 document.getElementById('dn').onclick=()=>{document.body.classList.toggle('dense');
  localStorage.setItem('den',document.body.classList.contains('dense')?'1':'0')};
 if(localStorage.getItem('den')==='1')document.body.classList.add('dense');
-async function eporner(q){
+async function eporner(q,order){
   const u=new URL('https://www.eporner.com/api/v2/video/search/');
   u.searchParams.set('query',q);u.searchParams.set('per_page','40');
-  u.searchParams.set('thumbsize','big');u.searchParams.set('format','json');
+  u.searchParams.set('thumbsize','big');u.searchParams.set('order',order||'top-weekly');u.searchParams.set('format','json');
   const r=await fetch(u,{signal:AbortSignal.timeout(T),headers:{Accept:'application/json'}});
   if(!r.ok) throw new Error('eporner '+r.status);
   const j=await r.json();
@@ -157,7 +163,8 @@ async function scrape(s,q){
   for(const img of doc.querySelectorAll('img')){
     const a=img.closest('a[href]'); if(!a) continue;
     const href=abs(a.getAttribute('href'),'https://'+host);
-    const src=img.getAttribute('src')||img.dataset.src||'';
+    const src=img.dataset.src||img.dataset.original||img.dataset.lazy||
+      (img.getAttribute('srcset')||'').split(',').pop().trim().split(' ')[0]||img.getAttribute('src')||'';
     if(!href||/logo|sprite|avatar|icon|blank|1x1/i.test(src)) continue;
     if(href.split('/').filter(Boolean).length<3) continue;
     const title=(img.getAttribute('alt')||a.getAttribute('title')||'').trim();
@@ -175,7 +182,7 @@ async function scrape(s,q){
 }
 const seen=new Set(), starSet=new Map(), perSrc={}; let n=0, run=0;
 function sc(r,i){ return Math.random()*4+(r.durationSec>1200?40:Math.min(r.durationSec/60,25)) }
-function place(r,i){
+function place(r,i,par){
   const k=(r.title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,60);
   if(!k||seen.has(k)) return;
   perSrc[r.source]=(perSrc[r.source]||0)+1;
@@ -210,8 +217,9 @@ function place(r,i){
   el.addEventListener('pointerup',stop); el.addEventListener('pointercancel',stop);
   el.addEventListener('pointerleave',stop);
   el.onclick=()=>{ if(held){held=false;stop();return} play(r.embedUrl||r.url) };
-  const after=[...out.querySelectorAll('.card')].find(c=>+c.dataset.sc<r.sc);
-  out.insertBefore(el, after||null);
+  const p=par||out;
+  const after=[...p.querySelectorAll('.card')].find(c=>+c.dataset.sc<r.sc);
+  p.insertBefore(el, after||null);
 }
 function save(r,b,fid){
   if(b.getAttribute('aria-pressed')==='1'){localStorage.removeItem('f:'+fid);b.textContent='♡';b.removeAttribute('aria-pressed')}
@@ -281,12 +289,35 @@ function starsView(){
     b.onclick=()=>{box.value='"'+nm+'"';setView('search');go()}; g.append(b) }
   out.append(g);
 }
+function savedRail(){
+  const keys=Object.keys(localStorage).filter(k=>k.startsWith('f:'));
+  if(!keys.length) return false;
+  const h=document.createElement('div'); h.className='rowhead';
+  h.innerHTML='<h2>Yours</h2><span>all</span>';
+  h.onclick=()=>setView('saved'); out.append(h);
+  const rail=document.createElement('div'); rail.className='rail'; out.append(rail);
+  keys.map(k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}})
+    .filter(Boolean).reverse().slice(0,14)
+    .forEach((r,i)=>{r.sc=0;place(r,i,rail)});
+  return true;
+}
 async function feedView(){
   out.innerHTML=''; seen.clear(); n=0;
-  const t=pick(TAGS);
-  const s=document.createElement('p'); s.className='hint';
-  s.textContent=t+' — tap to reshuffle'; s.onclick=()=>feedView(); out.append(s);
-  await go(true);
+  savedRail();
+  const rows=[['Milf','milf'],['Lesbian','lesbian'],['Amateur','amateur'],
+    ['Anal','anal'],['Creampie','creampie'],['POV','pov'],['Big tits','big tits'],
+    ['Teen','teen'],['Outdoor','outdoor']];
+  for(const [label,q] of rows){
+    const h=document.createElement('div'); h.className='rowhead';
+    h.innerHTML='<h2></h2><span>see all</span>';
+    h.querySelector('h2').textContent=label;
+    h.onclick=()=>{box.value=q;setView('search');go()};
+    out.append(h);
+    const rail=document.createElement('div'); rail.className='rail'; out.append(rail);
+    eporner(q,'latest').then(list=>{
+      list.slice(0,14).forEach((r,i)=>{r.sc=sc(r,i);place(r,i,rail)});
+    }).catch(()=>{});
+  }
 }
 async function go(){
   const term=box.value.trim(), mine=++run;
