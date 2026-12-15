@@ -259,7 +259,7 @@ async function go(){
   rail.innerHTML=''; rail.classList.remove('on'); sect.style.display='none';
   const st=document.createElement('p'); st.className='hint'; out.append(st);
   let done=0, hits=0;
-  const tick=()=>{st.textContent='Searching — '+done+'/28, '+hits+' found'};
+  const tick=()=>{st.textContent='Searching — '+done+'/20, '+hits+' found'};
   const handle=rows=>{if(mine!==run)return; hits+=rows.length;
     rows.forEach((r,i)=>{r.sc=Math.random()*4+(r.durationSec>1200?40:Math.min(r.durationSec/60,25));place(r,i)});
     tick()};
