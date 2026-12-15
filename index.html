@@ -1,0 +1,277 @@
+<!doctype html><html><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name=theme-color content="#0a0a0b"><link rel=manifest href=m.webmanifest><title>tube</title>
+<style>
+:root{--bg:#07070a;--sf:#131317;--ink:#faf7f4;--dim:#84848d;--ln:#1b1b21;--hot:#ff4d3d;
+ --serif:ui-serif,Georgia,"Noto Serif",serif;--sans:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.4 var(--sans);overscroll-behavior-y:contain}
+header{position:sticky;top:0;z-index:20;background:#0a0a0bee;backdrop-filter:blur(18px) saturate(1.4);
+ padding:0 14px 10px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:1px solid var(--ln)}
+.top{display:flex;align-items:center;gap:10px;height:44px}
+h1{margin:0;font:400 21px/1 var(--serif);letter-spacing:.14em;text-transform:lowercase;flex:1}
+h1 b{color:var(--hot);font-weight:400}
+#flt{background:none;border:1px solid var(--ln);color:var(--dim);border-radius:99px;
+ padding:7px 13px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+#flt.on{color:var(--ink);border-color:#3a3a42}
+.search{display:flex;align-items:center;gap:8px;background:var(--sf);border:1px solid var(--ln);
+ border-radius:13px;padding:0 12px;height:46px}
+.search input{flex:1;background:none;border:0;color:var(--ink);font-size:16px;outline:none}
+.search svg{flex:0 0 16px;opacity:.4}
+.rail{display:none;gap:14px;overflow-x:auto;padding:14px 14px 4px;scroll-snap-type:x proximity}
+.rail.on{display:flex}
+.rail::-webkit-scrollbar{display:none}
+.face{flex:0 0 auto;text-align:center;width:64px;scroll-snap-align:start}
+.face .av{width:64px;height:64px;border-radius:50%;background:var(--sf);border:1px solid var(--ln);
+ display:grid;place-items:center;font:400 20px/1 var(--serif);color:#8d8d96}
+.face span{display:block;margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.2;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sect{padding:16px 14px 2px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#5f5f68}
+main{padding:10px 14px 90px;display:grid;gap:16px;grid-template-columns:repeat(2,1fr);align-items:start}
+body.dense main{grid-template-columns:repeat(3,1fr);gap:10px}
+.hint{color:var(--dim);grid-column:1/-1;font-size:13px}
+.card{position:relative;min-width:0;animation:rise .34s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card.hero,.card.wide{grid-column:1/-1}
+.art{position:relative;aspect-ratio:16/10;background:var(--sf);border-radius:11px;overflow:hidden}
+.card.hero .art{aspect-ratio:4/5;border-radius:16px}
+.card.wide .art{aspect-ratio:21/9;border-radius:13px}
+.art img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;
+ transform:scale(1.03);transition:opacity .5s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.dur{position:absolute;right:7px;bottom:7px;z-index:2;font:600 10.5px/1 var(--sans);
+ letter-spacing:.04em;padding:4px 6px;border-radius:5px;background:#000000b3;color:#fff;font-style:normal}
+.card.hero .dur,.card.wide .dur{display:none}
+.art img.on{opacity:1;transform:none}
+.art::after{content:"";position:absolute;inset:auto 0 0 0;height:62%;
+ background:linear-gradient(transparent,#000000d9)}
+.t{margin:7px 0 0;font:500 13px/1.32 var(--sans);display:-webkit-box;-webkit-line-clamp:2;
+ -webkit-box-orient:vertical;overflow:hidden}
+.card.hero .t{position:absolute;left:13px;right:44px;bottom:11px;margin:0;z-index:2;
+ font:400 26px/1.1 var(--serif);-webkit-line-clamp:3;text-shadow:0 3px 24px #000e}
+.card.wide .t{position:absolute;left:12px;right:44px;bottom:9px;margin:0;z-index:2;
+ font:400 17px/1.2 var(--serif);-webkit-line-clamp:2;text-shadow:0 2px 14px #000c}
+body.dense .t{font-size:11.5px}
+.card.hero .t,.card.wide .t{font-size:19px}
+.meta{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:10.5px;
+ letter-spacing:.05em;text-transform:uppercase;color:#6c6c75}
+.card.hero .meta,.card.wide .meta{position:absolute;left:13px;bottom:-1px;z-index:2;color:#b9b6b1;opacity:0;pointer-events:none}
+.dot{width:5px;height:5px;border-radius:50%;background:#39393f}
+.dot.hot{background:var(--hot)}
+.save{position:absolute;top:8px;right:8px;z-index:3;width:31px;height:31px;border:0;border-radius:50%;
+ background:#000000a8;backdrop-filter:blur(8px);color:#fff;font-size:14px}
+.save[aria-pressed=true]{background:var(--hot)}
+#sheet{position:fixed;inset:auto 0 0 0;z-index:60;background:#101013;border-radius:20px 20px 0 0;
+ border-top:1px solid var(--ln);padding:18px 16px calc(24px + env(safe-area-inset-bottom));
+ transform:translateY(105%);transition:transform .20s cubic-bezier(.2,.8,.2,1)}
+#sheet.on{transform:none}
+#sheet h4{margin:0 0 10px;font:400 10.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#5f5f68}
+.row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.row b{font-weight:400;font-size:13px;padding:9px 15px;border-radius:99px;border:1px solid var(--ln);color:var(--dim)}
+.row b.sel{background:var(--ink);color:#0a0a0b;border-color:var(--ink)}
+#pl{position:fixed;inset:0;background:#000;z-index:99;display:none;flex-direction:column}
+#pl.on{display:flex}
+#pl iframe{flex:1;border:0;width:100%}
+#pl .bar{position:absolute;top:0;left:0;right:0;display:flex;gap:9px;padding:12px 14px;
+ padding-top:calc(12px + env(safe-area-inset-top));background:linear-gradient(#000d,transparent)}
+#pl .bar button{background:#ffffff1c;backdrop-filter:blur(8px);border:0;color:#fff;
+ border-radius:99px;padding:9px 15px;font-size:13px}
+.empty{grid-column:1/-1;padding:34px 0 0;text-align:center}
+.empty h2{font:400 32px/1.1 var(--serif);margin:0 0 8px}
+.empty p{color:var(--dim);font-size:13px;margin:0 0 22px}
+.empty .tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.empty .tags b{font-weight:400;font-size:13px;padding:9px 15px;border-radius:99px;
+ border:1px solid var(--ln);color:#a8a8b0}
+</style></head><body>
+<header>
+ <div class=top><h1>tu<b>b</b>e</h1><button id=flt>Filters</button></div>
+ <div class=search><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
+ <input id=q placeholder="Search 28 sources" autocomplete=off spellcheck=false></div>
+</header>
+<div class=rail id=rail></div>
+<div class=sect id=sect style="display:none">Cast</div>
+<main id=out></main>
+<div id=sheet>
+ <h4>Minimum length</h4>
+ <div class=row id=len></div>
+ <h4>Density</h4>
+ <div class=row id=den></div>
+</div>
+<div id=pl><div class=bar><button id=cl>Close</button><button id=ex>Open in browser</button></div><iframe id=fr allowfullscreen></iframe></div>
+<script>
+const out=document.getElementById('out'), box=document.getElementById('q');
+const pl=document.getElementById('pl'), fr=document.getElementById('fr');
+const rail=document.getElementById('rail'), sect=document.getElementById('sect');
+const px=u=>'/p?u='+encodeURIComponent(u);
+const abs=(h,b)=>{try{return new URL(h,b).href}catch{return null}};
+const T=6000; let MIN=+(localStorage.getItem('min')||300);
+const SITES=[
+ ['thisvid','https://thisvid.com/search/?q={q}'],['porntrex','https://www.porntrex.com/search/{q}/'],
+ ['pornone','https://pornone.com/search/?q={q}'],['pornhits','https://pornhits.com/search/?q={q}'],
+ ['anysex','https://anysex.com/search/?q={q}'],['porn300','https://www.porn300.com/search/?q={q}'],
+ ['tnaflix','https://www.tnaflix.com/search.php?what={q}'],['empflix','https://www.empflix.com/search.php?what={q}'],
+ ['drtuber','https://www.drtuber.com/search/{q}'],['youjizz','https://www.youjizz.com/search/{q}-1.html'],
+ ['pornhat','https://www.pornhat.com/?q={q}'],['porn7','https://porn7.net/search?q={q}'],
+ ['netflav','https://netflav.com/search?q={q}'],['kissjav','https://kissjav.com/search/{q}'],
+ ['nudevista','https://www.nudevista.com/?q={q}'],['porndex','https://porndex.com/?q={q}'],
+ ['sunporno','https://sunporno.com/search/{q}/'],['nuvid','https://nuvid.com/search/{q}/'],
+ ['rexxx','https://rexxx.com/?q={q}'],['txxx','https://txxx.com/search/?q={q}'],
+ ['spankbang','https://spankbang.com/s/{q}/','q'],['porndoe','https://porndoe.com/search?q={q}','q']
+];
+const TAGS=['milf','teen','anal','creampie','squirt','pov','amateur','big tits','pawg','solo','orgy','outdoor','gym','stepmom','latina','bbw'];
+function fail(m){out.innerHTML='<p class=hint>'+m+'</p>'}
+function play(u){if(!u)return;fr.src=u;pl.classList.add('on')}
+document.getElementById('cl').onclick=()=>{pl.classList.remove('on');fr.src=''};
+document.getElementById('ex').onclick=()=>window.open(fr.src,'_blank');
+
+const len=document.getElementById('len'), den=document.getElementById('den');
+for(const [l,v] of [['5 min',300],['10 min',600],['20 min',1200],['Any',0]]){
+  const b=document.createElement('b'); b.textContent=l;
+  if(v===MIN) b.className='sel';
+  b.onclick=()=>{MIN=v;localStorage.setItem('min',v);
+    [...len.children].forEach(c=>c.className='');b.className='sel';go()};
+  len.append(b)}
+for(const [l,v] of [['Roomy',2],['Dense',3]]){
+  const b=document.createElement('b'); b.textContent=l;
+  const cur=+(localStorage.getItem('den')||2);
+  if(v===cur) b.className='sel';
+  b.onclick=()=>{localStorage.setItem('den',v);
+    [...den.children].forEach(c=>c.className='');b.className='sel';
+    document.body.classList.toggle('dense',v===3)};
+  den.append(b)}
+document.body.classList.toggle('dense',+(localStorage.getItem('den')||2)===3);
+document.getElementById('flt').onclick=e=>{
+  document.getElementById('sheet').classList.toggle('on');
+  e.target.classList.toggle('on')};
+
+async function eporner(q){
+  const u=new URL('https://www.eporner.com/api/v2/video/search/');
+  u.searchParams.set('query',q);u.searchParams.set('per_page','30');
+  u.searchParams.set('thumbsize','big');u.searchParams.set('format','json');
+  const r=await fetch(u,{signal:AbortSignal.timeout(T),headers:{Accept:'application/json'}});
+  if(!r.ok) throw new Error('eporner '+r.status);
+  const j=await r.json();
+  return (j.videos||[]).map(v=>({source:'eporner',sourceId:v.id,title:v.title,url:v.url,
+    embedUrl:'https://www.eporner.com/embed/'+v.id+'/',thumb:v.default_thumb?.src||null,
+    durationSec:(+v.length_min||0)*60+(+v.length_sec||0),res:null,
+    stars:(v.pornstars||[]).map(p=>p.pornstar_name).filter(Boolean),
+    tags:(v.tags||[]).map(t=>t.name).slice(0,2)})).filter(v=>v.durationSec>=MIN);
+}
+async function scrape(s,q){
+  const id=s[0], tpl=s[1], route=s[2]?'/q?u=':'/p?u=';
+  const url=tpl.replace('{q}',encodeURIComponent(q));
+  const r=await fetch(url,{signal:AbortSignal.timeout(T),headers:{Accept:'text/html'}});
+  if(!r.ok) throw new Error(id+' '+r.status);
+  const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+  const host=new URL(url).hostname, rows=[];
+  for(const img of doc.querySelectorAll('img')){
+    const a=img.closest('a[href]'); if(!a) continue;
+    const href=abs(a.getAttribute('href'),'https://'+host);
+    const src=img.getAttribute('src')||img.dataset.src||'';
+    if(!href||/logo|sprite|avatar|icon/i.test(src)) continue;
+    if(href.split('/').filter(Boolean).length<3) continue;
+    const title=(img.getAttribute('alt')||a.getAttribute('title')||'').trim();
+    if(title.length<4) continue;
+    const wrap=a.closest('div')||img.parentElement;
+    const dm=/(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(wrap?wrap.textContent:'');
+    const dur=dm?((+dm[3]||0)*3600+(+dm[1])*60+(+dm[2])):0;
+    if(dur&&dur<MIN) continue;
+    const pv=(a.querySelector('video,source')||{}).src||a.dataset.preview||img.dataset.preview||'';
+    rows.push({source:id,sourceId:href.split('/').filter(Boolean).pop(),title,url:href,
+      embedUrl:null,thumb:abs(src,href),preview:pv,durationSec:dur,res:null,stars:[],tags:[]});
+    if(rows.length>40) break;
+  }
+  return rows;
+}
+
+const seen=new Set(), faces=new Set(); let n=0;
+function face(name){
+  if(faces.has(name)||faces.size>13) return; faces.add(name);
+  const d=document.createElement('div'); d.className='face';
+  d.innerHTML='<div class=av>'+name.trim()[0].toUpperCase()+'</div><span></span>';
+  fetch('https://boobpedia.com/boobs/'+name.trim().replace(/ /g,'_'))
+    .then(r=>r.ok?r.text():'').then(h=>{
+      const m=/<img[^>]+src="([^"]+.(?:jpg|jpeg|png|webp)[^"]*)"/i.exec(h);
+      if(!m||/logo|icon|star\.gif/i.test(m[1])) return;
+      const u=m[1].startsWith('http')?m[1]:'https://boobpedia.com'+m[1];
+      const av=d.querySelector('.av');
+      av.style.background='url('+u+') center/cover'; av.textContent='';
+    }).catch(()=>{});
+  d.querySelector('span').textContent=name;
+  d.onclick=()=>{box.value='"'+name+'"';go()};
+  rail.append(d); rail.classList.add('on'); sect.style.display='block';
+}
+function place(r,i){
+  const k=(r.title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,60);
+  if(!k||seen.has(k)) return; seen.add(k);
+  const cls=n++===0?'card hero':(n%7===0?'card wide':'card');
+  const el=document.createElement('article');
+  el.className=cls; el.dataset.sc=r.sc;
+  el.style.animationDelay=Math.min(i,8)*38+'ms';
+  el.innerHTML='<div class=art><img loading=lazy><i class=dur></i></div><h3 class=t></h3>'+
+    '<div class=meta><i class="dot'+(r.source==='eporner'?' hot':'')+'"></i><span></span></div>'+
+    '<button class=save>♡</button>';
+  const im=el.querySelector('img');
+  if(r.thumb){ im.src=r.thumb; im.onload=()=>im.classList.add('on') }
+  el.querySelector('.t').textContent=r.title;
+  if(r.durationSec) el.querySelector('.dur').textContent=Math.round(r.durationSec/60)+' min';
+  el.querySelector('.meta span').textContent=r.source;
+  el.querySelector('.save').onclick=e=>{e.stopPropagation();save(r,el)};
+  let held=false, ht;
+  el.addEventListener('pointerdown',()=>{
+    if(!r.preview) return;
+    ht=setTimeout(()=>{
+      held=true; navigator.vibrate&&navigator.vibrate(8);
+      const v=document.createElement('video');
+      v.src=r.preview; v.muted=true; v.loop=true; v.playsInline=true; v.autoplay=true;
+      el.querySelector('.art').append(v); v.play().catch(()=>{});
+    },260)});
+  const stop=()=>{clearTimeout(ht); const v=el.querySelector('video');
+    if(v) v.remove()};
+  el.addEventListener('pointerup',stop);
+  el.addEventListener('pointercancel',stop);
+  el.addEventListener('pointerleave',stop);
+  el.onclick=()=>{ if(held){held=false;stop();return} play(r.embedUrl||r.url) };
+  for(const s of r.stars||[]) face(s);
+  const after=[...out.querySelectorAll('.card')].find(c=>+c.dataset.sc<r.sc);
+  out.insertBefore(el, after||null);
+}
+function save(r,el){
+  const id=r.source+':'+r.sourceId, b=el.querySelector('.save');
+  if(b.getAttribute('aria-pressed')==='1'){localStorage.removeItem('f:'+id);b.textContent='♡';b.removeAttribute('aria-pressed')}
+  else{localStorage.setItem('f:'+id,JSON.stringify(r));b.textContent='♥';b.setAttribute('aria-pressed','1');
+    navigator.vibrate&&navigator.vibrate(12)}
+}
+let run=0;
+function empty(){
+  const d=document.createElement('div'); d.className='empty';
+  d.innerHTML='<h2>What are you<br>in the mood for?</h2><p>Twenty-eight sources, one box.</p><div class=tags></div>';
+  const t=d.querySelector('.tags');
+  for(const x of TAGS){const b=document.createElement('b');b.textContent=x;
+    b.onclick=()=>{box.value=x;go()};t.append(b)}
+  out.append(d);
+}
+async function go(){
+  const term=box.value.trim(), mine=++run;
+  if(term.length<2){ if(!out.querySelector('.empty')){out.innerHTML='';empty()} return }
+  seen.clear(); faces.clear(); n=0; out.innerHTML='';
+  rail.innerHTML=''; rail.classList.remove('on'); sect.style.display='none';
+  const st=document.createElement('p'); st.className='hint'; out.append(st);
+  let done=0, hits=0;
+  const tick=()=>{st.textContent='Searching — '+done+'/28, '+hits+' found'};
+  const handle=rows=>{if(mine!==run)return; hits+=rows.length;
+    rows.forEach((r,i)=>{r.sc=Math.random()*4+(r.durationSec>1200?40:Math.min(r.durationSec/60,25));place(r,i)});
+    tick()};
+  const jobs=[eporner(term).then(handle), ...SITES.map(s=>scrape(s,term).then(handle))];
+  for(const j of jobs) j.catch(()=>{}).finally(()=>{done++;tick()});
+  await Promise.allSettled(jobs);
+  if(mine!==run) return;
+  if(!out.querySelector('.card')) fail('Nothing came back.');
+  else st.remove();
+}
+box.addEventListener('input',()=>{clearTimeout(box._t);box._t=setTimeout(go,500)});
+addEventListener('error',e=>fail('ERR '+e.message));
+addEventListener('unhandledrejection',e=>fail('REJ '+((e.reason&&e.reason.message)||e.reason)));
+empty();
+</script></body></html>
